@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Low Carb | النظام الذكي المتكامل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #05050b;
+            --bg-card: #151525;
+            --bg-input: #1f1f35;
+            --accent: #FFD700;
+            --accent-glow: rgba(255, 215, 0, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #8a8a9b;
+            --border: #2a2a40;
+            --gradient-primary: linear-gradient(135deg, #FFD700, #FDB931);
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif;scroll-behavior:smooth;}
+        body{background-color:var(--bg-dark);color:var(--text-main);overflow-x:hidden;}
+
+        /* NAV */
+        nav{
+            position:fixed;top:0;width:100%;z-index:1000;
+            background:rgba(5,5,15,.96);backdrop-filter:blur(10px);
+            border-bottom:1px solid var(--border);
+            padding:15px 40px;display:flex;justify-content:space-between;align-items:center;
+        }
+        .logo{font-size:1.8rem;font-weight:900;color:var(--text-main);letter-spacing:-1px;}
+        .logo span{color:var(--accent);}
+        .nav-links{display:flex;gap:30px;}
+        .nav-links a{color:var(--text-muted);text-decoration:none;font-weight:500;transition:.3s;}
+        .nav-links a:hover,.nav-links a.active{color:var(--accent);}
+        .login-btn{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:8px 20px;border-radius:50px;cursor:pointer;}
+
+        .container{max-width:1400px;margin:100px auto 40px;padding:0 20px;}
+
+        .section-header{text-align:center;margin-bottom:40px;position:relative;}
+        .section-header h2{font-size:2.5rem;margin-bottom:10px;}
+        .section-header p{color:var(--text-muted);font-size:1.05rem;}
+        .section-header::after{
+            content:'';display:block;width:60px;height:4px;background:var(--accent);
+            margin:15px auto;border-radius:2px;
+        }
+
+        /* CALC */
+        .calc-wrapper{
+            background:var(--bg-card);border:1px solid var(--border);border-radius:20px;
+            padding:40px;margin-bottom:60px;box-shadow:0 20px 50px rgba(0,0,0,.35);
+        }
+        .calc-grid{
+            display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+            gap:20px;align-items:end;
+        }
+        .input-group label{display:block;color:var(--text-muted);margin-bottom:8px;font-size:.9rem;}
+        .input-ui{
+            width:100%;background:var(--bg-input);border:1px solid var(--border);
+            color:#fff;padding:12px 14px;border-radius:10px;font-size:.98rem;transition:.3s;
+        }
+        .input-ui:focus{border-color:var(--accent);outline:none;box-shadow:0 0 15px var(--accent-glow);}
+        .btn-gold{
+            background:var(--gradient-primary);color:#000;border:none;padding:13px 26px;
+            font-weight:bold;border-radius:10px;cursor:pointer;width:100%;font-size:1.05rem;
+            transition:transform .2s;
+        }
+        .btn-gold:hover{transform:translateY(-2px);}
+
+        #smartResults{display:none;animation:fadeIn .8s ease;}
+        .suggestion-box{
+            background:linear-gradient(45deg,#1a1a2e,#16213e);
+            border-left:5px solid var(--accent);border-radius:15px;padding:30px;
+            display:grid;grid-template-columns:1fr 2fr;gap:40px;margin-bottom:60px;
+        }
+        .macro-circles{display:flex;gap:20px;justify-content:center;margin-top:20px;}
+        .circle{
+            width:100px;height:100px;border-radius:50%;border:5px solid #333;
+            display:flex;flex-direction:column;align-items:center;justify-content:center;
+        }
+        .circle span{font-size:1.4rem;font-weight:700;}
+        .circle small{font-size:.7rem;color:#aaa;}
+
+        /* CATALOG */
+        .filter-bar{display:flex;gap:10px;justify-content:center;margin-bottom:30px;flex-wrap:wrap;}
+        .filter-btn{
+            background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border);
+            padding:8px 22px;border-radius:999px;cursor:pointer;font-size:.9rem;transition:.25s;
+        }
+        .filter-btn.active,.filter-btn:hover{background:var(--accent);color:#000;border-color:var(--accent);}
+
+        .menu-gallery{
+            display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+            gap:22px;margin-bottom:70px;
+        }
+        .dish-card{
+            background:var(--bg-card);border-radius:18px;overflow:hidden;border:1px solid var(--border);
+            transition:.25s;position:relative;cursor:pointer;
+        }
+        .dish-card:hover{transform:translateY(-8px);box-shadow:0 12px 30px rgba(0,0,0,.5);border-color:var(--accent);}
+        .dish-img{
+            height:170px;background:#2a2a40;display:flex;align-items:center;justify-content:center;
+            font-size:3rem;color:rgba(255,255,255,.15);position:relative;
+        }
+        .tag-diet{
+            position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);color:var(--accent);
+            padding:5px 10px;border-radius:5px;font-size:.8rem;font-weight:bold;
+        }
+        .dish-body{padding:16px 18px 18px;}
+        .dish-title{font-size:1.1rem;font-weight:700;margin-bottom:5px;}
+        .dish-desc{font-size:.86rem;color:var(--text-muted);margin-bottom:10px;min-height:32px;}
+        .macros-line{display:flex;gap:10px;font-size:.78rem;color:#fff;margin-bottom:5px;}
+
+        /* PLANNER */
+        .planner-wrapper{
+            background:var(--bg-card);border-radius:20px;padding:20px;
+            border:1px solid var(--border);overflow-x:auto;
+        }
+        table{width:100%;border-collapse:separate;border-spacing:0 10px;min-width:800px;}
+        th{text-align:center;color:var(--text-muted);padding:10px;font-size:.9rem;}
+        td{padding:0 6px;}
+        .slot-btn{
+            width:100%;background:#222238;border:1px dashed #444;color:#777;
+            padding:12px 10px;border-radius:10px;cursor:pointer;transition:.25s;text-align:center;
+            font-size:.88rem;
+        }
+        .slot-btn:hover{border-color:var(--accent);color:var(--accent);}
+        .slot-filled{
+            background:linear-gradient(45deg,#2a2250,#1b1638);
+            border:1px solid var(--accent);color:#fff;
+        }
+        .plan-list,.single-cart{
+            margin-top:22px;background:#10101e;border-radius:15px;padding:15px 18px;
+            border:1px solid var(--border);font-size:.88rem;
+        }
+        .plan-list h4,.single-cart h4{margin-bottom:10px;color:var(--accent);}
+        .plan-list ul,.single-cart ul{list-style:none;max-height:220px;overflow-y:auto;}
+        .plan-list li,.single-cart li{padding:4px 0;border-bottom:1px solid #1f1f30;}
+        .cart-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.85rem;}
+
+        /* week tabs */
+        #weekTabs{display:flex;gap:8px;margin-bottom:10px;font-size:.85rem;flex-wrap:wrap;}
+        .week-tab-btn{
+            background:#222238;border:1px solid #444;color:#aaa;
+            padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.82rem;
+        }
+        .week-tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
+
+        /* MODALS */
+        .modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;}
+        .modal.active{display:flex;}
+        .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);}
+        .modal-body{
+            position:relative;z-index:1;background:#181828;border-radius:18px;padding:22px;
+            max-width:460px;width:95%;border:1px solid var(--border);
+            box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:85vh;overflow-y:auto;
+        }
+        .close-x{position:absolute;top:12px;left:12px;border:none;background:none;color:#fff;cursor:pointer;font-size:1.2rem;}
+        .selection-list{display:grid;gap:10px;margin-top:15px;}
+        .select-item{
+            display:flex;align-items:center;gap:12px;background:#222238;padding:10px 12px;
+            border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.2s;
+        }
+        .select-item:hover{border-color:var(--accent);background:#2a2a45;}
+        .select-item i{
+            width:46px;height:46px;border-radius:8px;background:#111;
+            display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#777;
+        }
+        .select-item div h5{margin:0;font-size:.95rem;color:#fff;}
+        .select-item div span{font-size:.78rem;color:var(--accent);}
+        .modal-macros{display:flex;gap:8px;margin:10px 0;font-size:.8rem;flex-wrap:wrap;}
+        .modal-macros span{background:#222238;border-radius:999px;padding:5px 9px;}
+        .btn-modal{
+            width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+            background:#222238;color:#fff;cursor:pointer;font-weight:600;margin-top:7px;font-size:.9rem;
+        }
+        .btn-modal.primary{background:var(--gradient-primary);color:#000;border-color:transparent;}
+        .btn-modal.danger{border-color:#ff6666;color:#ff7b7b;}
+
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+        @media(max-width:900px){
+            .suggestion-box{grid-template-columns:1fr;}
+        }
+        @media(max-width:768px){
+            nav{padding:12px 18px;}
+            .nav-links{gap:14px;font-size:.85rem;}
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">LOW <span>CARB</span></div>
+        <div class="nav-links">
+            <a href="#home" class="active">الرئيسية</a>
+            <a href="#catalog">كتالوج الوجبات</a>
+            <a href="#planner">بناء الخطة</a>
+            <a href="#subscription">الاشتراكات</a>
+        </div>
+        <button class="login-btn">تسجيل دخول</button>
+    </nav>
+
+    <div class="container" id="home">
+        <!-- CALC -->
+        <div class="section-header">
+            <h2>خصّص أكلك</h2>
+            <p>أخبرنا عن هدفك، وسيقوم النظام الذكي باقتراح الأفضل لك (تجريبي)</p>
+        </div>
+
+        <div class="calc-wrapper">
+            <div class="calc-grid">
+                <div class="input-group">
+                    <label>نوع الدايت</label>
+                    <select class="input-ui" id="dietType">
+                        <option value="keto">كيتو (Keto)</option>
+                        <option value="lowcarb">لو كارب (Low Carb)</option>
+                        <option value="balanced">متوازن (Balanced)</option>
+                        <option value="vegan">نباتي (Vegan)</option>
+                    </select>
+                </div>
+                <div class="input-group" style="grid-column:span 2;">
+                    <label>حساسيات / ممنوعات</label>
+                    <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;">
+                        <label><input type="checkbox"> جلوتين</label>
+                        <label><input type="checkbox"> لاكتوز</label>
+                        <label><input type="checkbox"> مكسرات</label>
+                        <label><input type="checkbox"> بيض</label>
+                        <label><input type="checkbox"> سمك</label>
+                    </div>
+                </div>
+                <div class="input-group"><label>الوزن (كغم)</label><input type="number" class="input-ui" id="weight" value="80"></div>
+                <div class="input-group"><label>الطول (سم)</label><input type="number" class="input-ui" id="height" value="175"></div>
+                <div class="input-group"><label>العمر</label><input type="number" class="input-ui" id="age" value="28"></div>
+                <div class="input-group">
+                    <label>النشاط</label>
+                    <select class="input-ui" id="activity">
+                        <option value="1.2">خامل (مكتب)</option>
+                        <option value="1.375">نشاط خفيف</option>
+                        <option value="1.55">نشاط متوسط</option>
+                        <option value="1.725">نشاط عالي</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top:25px;text-align:center;">
+                <button class="btn-gold" style="max-width:280px;" onclick="calculateSmartPlan()">احسب السعرات (تجريبي)</button>
+            </div>
+        </div>
+
+        <div id="smartResults">
+            <div class="section-header">
+                <h2 style="color:var(--accent)">تحليل احتياجك الذكي</h2>
+            </div>
+            <div class="suggestion-box">
+                <div style="text-align:center;display:flex;flex-direction:column;justify-content:center;">
+                    <h3 style="margin-bottom:8px;">سعراتك اليومية المستهدفة</h3>
+                    <h1 id="targetCals" style="font-size:3.2rem;color:var(--accent);">0</h1>
+                    <p style="color:#00ff88;margin-top:8px;font-size:.9rem;"><i class="fas fa-check-circle"></i> مناسب لخطة نزول وزن تدريجية</p>
+                </div>
+                <div>
+                    <h3 style="margin-bottom:12px;">توزيع الماكروز المقترح:</h3>
+                    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:15px;">
+                        يعتمد على نوع الدايت الذي اخترته، ويمكنك بعد ذلك اختيار وجباتك من القائمة أدناه.
+                    </p>
+                    <div class="macro-circles">
+                        <div class="circle" style="border-color:#e74c3c"><span id="resPro">0%</span><small>بروتين</small></div>
+                        <div class="circle" style="border-color:#f1c40f"><span id="resFat">0%</span><small>دهون</small></div>
+                        <div class="circle" style="border-color:#3498db"><span id="resCarb">0%</span><small>كارب</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATALOG -->
+        <div id="catalog" style="padding-top:40px;">
+            <div class="section-header">
+                <h2>كتالوج الوجبات الشامل</h2>
+                <p>كل الوجبات من قائمة Low Carb الصحية – يمكنك اختيارها كاشتراك أو طلب مفرد</p>
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterGallery('all', this)">الكل</button>
+                <button class="filter-btn" onclick="filterGallery('chicken', this)">🍗 دجاج</button>
+                <button class="filter-btn" onclick="filterGallery('meat', this)">🥩 لحوم</button>
+                <button class="filter-btn" onclick="filterGallery('seafood', this)">🐟 سي فود</button>
+                <button class="filter-btn" onclick="filterGallery('keto', this)">🥑 كيتو</button>
+                <button class="filter-btn" onclick="filterGallery('vegan', this)">🥦 نباتي</button>
+                <button class="filter-btn" onclick="filterGallery('sandwich', this)">🌯 سندويشات</button>
+            </div>
+            <div class="menu-gallery" id="galleryGrid"></div>
+        </div>
+
+        <!-- PLANNER -->
+        <div id="planner" style="padding-top:40px;">
+            <div class="section-header">
+                <h2>جدول التخطيط للأسبوع / الأسابيع</h2>
+                <p>عدد الأسابيع يتغير حسب نوع الاشتراك (أسبوعي = أسبوع واحد، شهري = ٤ أسابيع).</p>
+            </div>
+
+            <div class="planner-wrapper">
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;font-size:.9rem;">
+                    <div style="color:var(--accent);font-weight:bold;">
+                        عدد الوجبات المختارة في جميع الأسابيع: <span id="planTotalMeals">0</span>
+                    </div>
+                    <button style="background:none;color:#fff;border:none;cursor:pointer;font-size:.85rem;" onclick="clearPlan()">مسح جميع الجداول</button>
+                </div>
+
+                <div id="weekTabs"></div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اليوم</th>
+                            <th width="40%">الغداء</th>
+                            <th width="40%">العشاء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="plannerBody"></tbody>
+                </table>
+
+                <div class="plan-list" id="planList">
+                    <h4>قائمة الوجبات المختارة للاشتراك (كل الأسابيع)</h4>
+                    <ul></ul>
+                </div>
+
+                <div class="single-cart" id="singleCart">
+                    <h4>سلة الوجبات المفردة</h4>
+                    <ul></ul>
+                    <div class="cart-footer">
+                        <span>المجموع: <span id="singleTotal">0</span> د.ع (تجريبي)</span>
+                        <button class="btn-gold" style="width:auto;padding:6px 12px;font-size:.85rem;" onclick="sendSingleOrder()">إكمال طلب الوجبات المفردة عبر واتساب</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBSCRIPTION -->
+        <div id="subscription" style="padding-top:60px;">
+            <div class="section-header">
+                <h2>استمارة الاشتراك المخصص</h2>
+                <p>اختر نوع الاشتراك، وعدد الأشخاص، ثم خصص وجباتك من الجداول بحسب عدد الأسابيع.</p>
+            </div>
+
+            <div class="planner-wrapper" style="max-width:1120px;margin:0 auto;">
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:25px;align-items:flex-start;">
+                    <!-- يسار -->
+                    <div>
+                        <div class="input-group">
+                            <label>نوع الاشتراك</label>
+                            <select class="input-ui" id="subscriptionType" onchange="handleSubscriptionChange()">
+                                <option value="">اختر نوع الاشتراك</option>
+                                <option value="weekly1">الاشتراك الأسبوعي - وجبة واحدة + سلطة (60,000 د.ع) – 7 وجبات</option>
+                                <option value="weekly2">الاشتراك الأسبوعي - وجبتين + سلطة (90,000 د.ع) – 14 وجبة</option>
+                                <option value="monthly1">الاشتراك الشهري - وجبة واحدة + سلطة (175,000 د.ع) – 30 وجبة</option>
+                                <option value="monthly2">الاشتراك الشهري - وجبتين + سلطة (295,000 د.ع) – 60 وجبة</option>
+                                <option value="monthly3">الاشتراك الشهري - 3 وجبات + سلطة (395,000 د.ع) – 90 وجبة</option>
+                            </select>
+                        </div>
+
+                        <div class="calc-grid" style="margin-top:14px;">
+                            <div class="input-group">
+                                <label>عدد الأشخاص في نفس البيت</label>
+                                <input type="number" min="1" value="1" class="input-ui" id="subPersons" oninput="handleSubscriptionChange()">
+                            </div>
+                            <div class="input-group">
+                                <label>عدد الاشتراكات لنفس البيت</label>
+                                <input type="number" min="1" value="1" class="input-ui" id="subCount" oninput="handleSubscriptionChange()">
+                            </div>
+                        </div>
+
+                        <div id="subscriptionInfo" style="margin-top:18px;font-size:.9rem;line-height:1.9;color:var(--text-muted);">
+                            يرجى اختيار نوع الاشتراك لعرض التفاصيل الكاملة لكل باقة.
+                        </div>
+
+                        <div style="margin-top:10px;font-size:.85rem;color:#aaa;">
+                            <span id="subscriptionMealsLimitText">
+                                الوجبات المختارة: 0 وجبة.
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- يمين -->
+                    <div style="background:#10101e;border-radius:15px;padding:18px 16px;border:1px solid var(--border);font-size:.9rem;">
+                        <h3 style="margin-bottom:8px;font-size:1.05rem;">ملخص طلب الاشتراك</h3>
+                        <div id="subscriptionSummary" style="color:var(--text-muted);line-height:1.8;">
+                            اختر نوع الاشتراك وعدد الأشخاص ليظهر الملخص هنا.
+                        </div>
+
+                        <button class="btn-gold" style="margin-top:18px;width:100%;" onclick="sendPlanSubscription()">
+                            إرسال طلب الاشتراك عبر واتساب
+                        </button>
+
+                        <p style="margin-top:8px;font-size:.78rem;color:#777;">
+                            سيتم إرسال نوع الباقة، المدة، عدد الأشخاص، عدد الاشتراكات، وقائمة الوجبات المختارة في الجداول إلى واتساب Low Carb.
+                        </p>
+                    </div>
+                </div>
+
+                <p style="margin-top:18px;text-align:center;font-size:.8rem;color:#666;">
+                    هذا موقع تدريبي للمشاهدة في كل مكان - نسخة عرض تم إعدادها بواسطة ابن رعد.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEAL DETAILS MODAL -->
+    <div class="modal" id="mealModal">
+        <div class="modal-backdrop" onclick="closeMealModal()"></div>
+        <div class="modal-body">
+            <button class="close-x" onclick="closeMealModal()"><i class="fas fa-times"></i></button>
+            <h3 id="modalTitle"></h3>
+            <p id="modalCat" style="font-size:.8rem;color:#aaa;margin:4px 0 6px;"></p>
+            <p style="font-size:.88rem;">
+                <b>السعرات:</b> <span id="modalCals"></span> سعرة •
+                <b>السعر التقريبي:</b> <span id="modalPrice"></span> د.ع
+            </p>
+            <div class="modal-macros">
+                <span><i class="fas fa-dumbbell"></i> بروتين: <span id="modalP"></span>g</span>
+                <span><i class="fas fa-tint"></i> دهون: <span id="modalF"></span>g</span>
+                <span><i class="fas fa-bread-slice"></i> كارب: <span id="modalC"></span>g</span>
+            </div>
+            <p style="margin-top:8px;color:#aaa;font-size:.85rem;">
+                وصف مختصر: وجبة صحية من قائمة Low Carb، يمكن إدخالها ضمن اشتراكك أو طلبها كوجبة مفردة.
+            </p>
+            <div class="modal-actions">
+                <button class="btn-modal primary" onclick="modalAddToPlan()">إضافة هذه الوجبة للاشتراك</button>
+                <button class="btn-modal" onclick="modalAddSingle()">إضافة لسلة الوجبات المفردة</button>
+                <button class="btn-modal danger" id="modalRemoveBtn" style="display:none;" onclick="modalRemoveFromSlot()">حذف هذه الوجبة من الخانة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK SELECTION MODAL -->
+    <div class="modal" id="selectionModal">
+        <div class="modal-backdrop" onclick="closeSelectionModal()"></div>
+        <div class="modal-body">
+            <button class="close-x" onclick="closeSelectionModal()"><i class="fas fa-times"></i></button>
+            <h3>اختر وجبة لهذه الخانة</h3>
+            <p style="font-size:.85rem;color:#aaa;margin-top:4px;">
+                يمكنك البحث سريعاً حسب نوع الباقة (دجاج، كيتو، لو كارب، نباتي).
+            </p>
+
+            <div class="filter-bar" style="margin:8px 0 6px;justify-content:flex-start;">
+                <button class="filter-btn active" style="padding:4px 12px;font-size:.75rem;" onclick="renderSelectionList('all', this)">الكل</button>
+                <button class="filter-btn" style="padding:4px 12px;font-size:.75rem;" onclick="renderSelectionList('chicken', this)">دجاج</button>
+                <button class="filter-btn" style="padding:4px 12px;font-size:.75rem;" onclick="renderSelectionList('keto', this)">كيتو</button>
+                <button class="filter-btn" style="padding:4px 12px;font-size:.75rem;" onclick="renderSelectionList('lowcarb', this)">لو كارب</button>
+                <button class="filter-btn" style="padding:4px 12px;font-size:.75rem;" onclick="renderSelectionList('vegan', this)">نباتي</button>
+            </div>
+
+            <div id="selectionListContainer" class="selection-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const WHATSAPP_PHONE = '9647736621632';
+
+        // meals DB (مختصرة من المنيو - تقريبية)
+        const mealsDB = [
+            { id:1,  title:"دجاج بالراشي مع رز",             cal:520,p:38,f:20,c:40,price:9000,  cat:"chicken balanced", imgIcon:"fa-drumstick-bite" },
+            { id:2,  title:"دجاج بالجبن مع رز",              cal:540,p:40,f:22,c:38,price:9500,  cat:"chicken balanced", imgIcon:"fa-drumstick-bite" },
+            { id:3,  title:"بِت جكن مع رز",                  cal:510,p:36,f:18,c:42,price:9000,  cat:"chicken balanced", imgIcon:"fa-drumstick-bite" },
+            { id:4,  title:"بول فاهيتا دجاج",                cal:460,p:34,f:16,c:30,price:9500,  cat:"chicken lowcarb",   imgIcon:"fa-bowl-food" },
+            { id:5,  title:"بول دجاج وخضار",                 cal:430,p:32,f:14,c:28,price:9000,  cat:"chicken lowcarb",   imgIcon:"fa-bowl-food" },
+            { id:6,  title:"ستيك دجاج مع رز باقلاء",         cal:550,p:42,f:18,c:45,price:9500,  cat:"chicken balanced",  imgIcon:"fa-bacon" },
+            { id:7,  title:"كاري دجاج بالخضار مع رز",        cal:500,p:38,f:16,c:40,price:9000,  cat:"chicken lowcarb",   imgIcon:"fa-bowl-rice" },
+            { id:8,  title:"كاري دجاج بجوز الهند مع رز",     cal:520,p:36,f:20,c:38,price:9500,  cat:"chicken lowcarb",   imgIcon:"fa-bowl-rice" },
+            { id:9,  title:"دجاج بصوص الفطر مع رز",          cal:510,p:37,f:18,c:40,price:9000,  cat:"chicken balanced",  imgIcon:"fa-bowl-rice" },
+            { id:10, title:"ستيك دجاج بصوص الفطر مع رز",     cal:540,p:40,f:20,c:38,price:9500,  cat:"chicken balanced",  imgIcon:"fa-bacon" },
+            { id:11, title:"دجاج مع بانليا بصوص الحمر مع رز",cal:520,p:38,f:19,c:39,price:9500,  cat:"chicken balanced",  imgIcon:"fa-bowl-rice" },
+            { id:12, title:"فوتوشيني دجاج",                  cal:580,p:34,f:24,c:55,price:10000, cat:"chicken balanced",  imgIcon:"fa-pizza-slice" },
+            { id:13, title:"ماش بتيته مع دجاج",              cal:530,p:35,f:20,c:50,price:9000,  cat:"chicken balanced",  imgIcon:"fa-bowl-food" },
+            { id:14, title:"ستيك دجاج بالراشي مع رز",        cal:540,p:40,f:22,c:38,price:9500,  cat:"chicken keto",      imgIcon:"fa-drumstick-bite" },
+            { id:15, title:"معكرونة مع خضار",                cal:430,p:18,f:12,c:60,price:8000,  cat:"vegan balanced",    imgIcon:"fa-bowl-food" },
+            { id:16, title:"بول لحم مفروم",                  cal:520,p:32,f:26,c:25,price:9500,  cat:"meat lowcarb",      imgIcon:"fa-bowl-food" },
+            { id:17, title:"لحم مفروم مع فاصوليا حمرة",      cal:510,p:30,f:24,c:30,price:9500,  cat:"meat lowcarb",      imgIcon:"fa-bowl-food" },
+            { id:18, title:"سباكي بصوص الحمر مع لحم مفروم",  cal:560,p:32,f:20,c:55,price:10000, cat:"meat balanced",     imgIcon:"fa-bowl-food" },
+            { id:19, title:"سباكي بصوص الطحينة",             cal:520,p:20,f:24,c:55,price:9500,  cat:"vegan balanced",    imgIcon:"fa-bowl-food" },
+
+            { id:20, title:"دجاج كيتو بالجبن الشيدر",        cal:480,p:40,f:30,c:6, price:10000, cat:"chicken keto",      imgIcon:"fa-drumstick-bite" },
+            { id:21, title:"ستيك دجاج مع سوتيه خضار",        cal:460,p:38,f:22,c:8, price:10000, cat:"chicken keto",      imgIcon:"fa-drumstick-bite" },
+            { id:22, title:"تونا ببذور الشيا",                cal:420,p:32,f:18,c:10,price:9500,  cat:"seafood keto",      imgIcon:"fa-fish" },
+            { id:23, title:"فيليه سمك مع خضار",              cal:440,p:34,f:16,c:12,price:10000, cat:"seafood lowcarb",   imgIcon:"fa-fish" },
+
+            { id:24, title:"سندويش دجاج بالراشي",             cal:520,p:32,f:18,c:45,price:8000,  cat:"sandwich chicken",  imgIcon:"fa-burger" },
+            { id:25, title:"سندويش مسخن دجاج",               cal:540,p:34,f:20,c:48,price:8000,  cat:"sandwich chicken",  imgIcon:"fa-burger" },
+            { id:26, title:"سندويش تندوري دجاج",             cal:530,p:34,f:18,c:47,price:8000,  cat:"sandwich chicken",  imgIcon:"fa-burger" }
+        ];
+
+        // plans
+        const subscriptionPlans = {
+            weekly1:{id:'weekly1',name:'الاشتراك الأسبوعي - وجبة واحدة + سلطة',price:60000,days:7, mealsPerDay:1, saladsPerDay:1, maxMealsPerPerson:7,
+                description:'وجبة صحية واحدة يومياً لمدة أسبوع كامل (7 وجبات) مع سلطة مجانية كل يوم وتوصيل مجاني داخل بغداد.'},
+            weekly2:{id:'weekly2',name:'الاشتراك الأسبوعي - وجبتين + سلطة',price:90000,days:7, mealsPerDay:2, saladsPerDay:1, maxMealsPerPerson:14,
+                description:'وجبتين صحيتين يومياً لمدة أسبوع (14 وجبة) مع سلطة يومية وتوصيل مجاني.'},
+            monthly1:{id:'monthly1',name:'الاشتراك الشهري - وجبة واحدة + سلطة',price:175000,days:30, mealsPerDay:1, saladsPerDay:1, maxMealsPerPerson:30,
+                description:'وجبة واحدة يومياً لمدة 30 يوماً (30 وجبة) مع سلطة مجانية وتوصيل يومي.'},
+            monthly2:{id:'monthly2',name:'الاشتراك الشهري - وجبتين + سلطة',price:295000,days:30, mealsPerDay:2, saladsPerDay:1, maxMealsPerPerson:60,
+                description:'وجبتين يومياً لمدة شهر كامل (60 وجبة) مع سلطة يومية وتوصيل مجاني.'},
+            monthly3:{id:'monthly3',name:'الاشتراك الشهري - 3 وجبات + سلطة',price:395000,days:30, mealsPerDay:3, saladsPerDay:1, maxMealsPerPerson:90,
+                description:'ثلاث وجبات صحية يومياً لمدة 30 يوماً (90 وجبة) مع سلطة مجانية وتوصيل يومي.'}
+        };
+
+        let currentSubscriptionId = '';
+
+        // weeks logic
+        const MAX_WEEKS = 4;
+        let activeWeeks = 1;   // 1 للأسبوعي – 4 للشهري
+        let currentWeek = 0;   // index 0..activeWeeks-1
+
+        const days = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+        const plan = Array.from({length:MAX_WEEKS},()=>Array.from({length:7},()=>[null,null]));
+        let currentTarget = {w:0,d:0,m:1};
+        let modalMeal = null;
+        let modalSlotCtx = null;
+
+        // calc
+        function calculateSmartPlan(){
+            const weight=parseFloat(document.getElementById('weight').value);
+            const height=parseFloat(document.getElementById('height').value);
+            const age=parseFloat(document.getElementById('age').value);
+            const activity=parseFloat(document.getElementById('activity').value);
+            const dietType=document.getElementById('dietType').value;
+            if(!weight||!height||!age){alert('يرجى ملء الوزن والطول والعمر');return;}
+
+            let bmr=(10*weight)+(6.25*height)-(5*age)+5;
+            let tdee=Math.round(bmr*activity);
+            let target=tdee-400;
+
+            document.getElementById('smartResults').style.display='block';
+            document.getElementById('targetCals').innerText=target;
+
+            let p,f,c;
+            if(dietType==='keto'){p=25;f=70;c=5;}
+            else if(dietType==='lowcarb'){p=40;f=40;c=20;}
+            else if(dietType==='vegan'){p=20;f=30;c=50;}
+            else{p=30;f=30;c=40;}
+            document.getElementById('resPro').innerText=p+'%';
+            document.getElementById('resFat').innerText=f+'%';
+            document.getElementById('resCarb').innerText=c+'%';
+
+            document.getElementById('smartResults').scrollIntoView({behavior:"smooth"});
+        }
+
+        // catalog
+        const gallery=document.getElementById('galleryGrid');
+        function renderGallery(filter){
+            gallery.innerHTML='';
+            const items = filter==='all' ? mealsDB : mealsDB.filter(m=>m.cat.includes(filter));
+            items.forEach(meal=>{
+                const card=document.createElement('div');
+                card.className='dish-card';
+                card.onclick=()=>openMealModal(meal);
+                card.innerHTML=`
+                    <div class="dish-img">
+                        <i class="fas ${meal.imgIcon}"></i>
+                        <span class="tag-diet">${meal.cal} Kcal</span>
+                    </div>
+                    <div class="dish-body">
+                        <div class="dish-title">${meal.title}</div>
+                        <div class="dish-desc">وجبة صحية من منيو لو كارب يمكن استخدامها في أي باقة اشتراك.</div>
+                        <div class="macros-line">
+                            <span><i class="fas fa-dumbbell"></i> P ${meal.p}g</span>
+                            <span><i class="fas fa-tint"></i> F ${meal.f}g</span>
+                            <span><i class="fas fa-bread-slice"></i> C ${meal.c}g</span>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+        }
+        function filterGallery(cat,el){
+            document.querySelectorAll('#catalog .filter-btn').forEach(b=>b.classList.remove('active'));
+            if(el) el.classList.add('active');
+            renderGallery(cat);
+        }
+
+        // weeks tabs
+        function buildWeekTabs(){
+            const container=document.getElementById('weekTabs');
+            container.innerHTML='';
+            for(let w=0; w<activeWeeks; w++){
+                const btn=document.createElement('button');
+                btn.textContent='الأسبوع '+(w+1);
+                btn.className='week-tab-btn'+(w===currentWeek?' active':'');
+                btn.onclick=()=>{
+                    currentWeek=w;
+                    buildPlanner();
+                };
+                container.appendChild(btn);
+            }
+        }
+
+        // planner
+        const plannerBody=document.getElementById('plannerBody');
+
+        function buildPlanner(){
+            plannerBody.innerHTML='';
+            const weekPlan = plan[currentWeek];
+
+            days.forEach((day,dIndex)=>{
+                const tr=document.createElement('tr');
+                tr.innerHTML=`<td style="font-weight:bold;color:var(--accent);font-size:.9rem;">${day}</td>
+                              <td id="slot-${dIndex}-1"></td>
+                              <td id="slot-${dIndex}-2"></td>`;
+                plannerBody.appendChild(tr);
+
+                ['1','2'].forEach((mStr,idx)=>{
+                    const slot=document.getElementById(`slot-${dIndex}-${mStr}`);
+                    const meal=weekPlan[dIndex][idx];
+                    if(meal){
+                        slot.innerHTML=`
+                            <div class="slot-btn slot-filled" onclick="focusSlot(${currentWeek},${dIndex},${mStr})">
+                                <i class="fas ${meal.imgIcon}"></i> ${meal.title}
+                                <div style="font-size:.78rem;opacity:.8;margin-top:4px;">${meal.cal} سعرة تقديرية</div>
+                            </div>`;
+                    }else{
+                        slot.innerHTML=`<div class="slot-btn" onclick="focusSlot(${currentWeek},${dIndex},${mStr})">اختر وجبة</div>`;
+                    }
+                });
+            });
+        }
+
+        function focusSlot(w,d,m){
+            currentTarget={w,d,m};
+            const existing=plan[w][d][m-1];
+            if(existing){
+                openMealModal(existing,{w,d,m});
+            }else{
+                openSelectionModal();
+            }
+        }
+
+        // count meals in all active weeks
+        function getCurrentMealsCount(){
+            let total=0;
+            for(let w=0; w<activeWeeks; w++){
+                plan[w].forEach(daySlots=>{
+                    daySlots.forEach(meal=>{if(meal) total++;});
+                });
+            }
+            return total;
+        }
+
+        function canAddMoreMeals(){
+            if(!currentSubscriptionId || !subscriptionPlans[currentSubscriptionId]) return true;
+            const planInfo=subscriptionPlans[currentSubscriptionId];
+            const persons=parseInt(document.getElementById('subPersons').value||'1',10);
+            const subs=parseInt(document.getElementById('subCount').value||'1',10);
+            const allowed=planInfo.maxMealsPerPerson*persons*subs;
+            return getCurrentMealsCount()<allowed;
+        }
+
+        // selection modal
+        function openSelectionModal(){
+            renderSelectionList('all');
+            document.getElementById('selectionModal').classList.add('active');
+        }
+        function closeSelectionModal(){
+            document.getElementById('selectionModal').classList.remove('active');
+        }
+        function renderSelectionList(filter,el){
+            const container=document.getElementById('selectionListContainer');
+            container.innerHTML='';
+            document.querySelectorAll('#selectionModal .filter-btn').forEach(b=>b.classList.remove('active'));
+            if(el) el.classList.add('active');
+
+            const items = filter==='all' ? mealsDB : mealsDB.filter(m=>m.cat.includes(filter));
+            items.forEach(meal=>{
+                const div=document.createElement('div');
+                div.className='select-item';
+                div.onclick=()=>selectMealForPlanner(meal);
+                div.innerHTML=`
+                    <i class="fas ${meal.imgIcon}"></i>
+                    <div>
+                        <h5>${meal.title}</h5>
+                        <span>${meal.cal} سعرة تقريبية • ${meal.price.toLocaleString()} د.ع</span>
+                    </div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function selectMealForPlanner(meal){
+            if(!canAddMoreMeals()){
+                alert('لا يمكن إضافة المزيد من الوجبات، لقد وصلت إلى الحد الأقصى المسموح به في هذه الباقة.');
+                closeSelectionModal();
+                return;
+            }
+            plan[currentTarget.w][currentTarget.d][currentTarget.m-1]=meal;
+            buildPlanner();
+            updatePlanSummary();
+            closeSelectionModal();
+        }
+
+        // meal modal
+        function openMealModal(meal,slotCtx){
+            modalMeal=meal;
+            modalSlotCtx=slotCtx||null;
+
+            document.getElementById('modalTitle').textContent=meal.title;
+            document.getElementById('modalCat').textContent='الفئة: '+meal.cat;
+            document.getElementById('modalCals').textContent=meal.cal;
+            document.getElementById('modalPrice').textContent=meal.price.toLocaleString();
+            document.getElementById('modalP').textContent=meal.p;
+            document.getElementById('modalF').textContent=meal.f;
+            document.getElementById('modalC').textContent=meal.c;
+
+            document.getElementById('modalRemoveBtn').style.display=slotCtx?'block':'none';
+            document.getElementById('mealModal').classList.add('active');
+        }
+        function closeMealModal(){
+            document.getElementById('mealModal').classList.remove('active');
+            modalMeal=null;modalSlotCtx=null;
+        }
+
+        function modalAddToPlan(){
+            if(!modalMeal) return;
+            if(!canAddMoreMeals()){
+                alert('لا يمكن إضافة المزيد من الوجبات، لقد وصلت إلى الحد الأقصى المسموح به في هذه الباقة.');
+                closeMealModal();
+                return;
+            }
+            if(modalSlotCtx){
+                plan[modalSlotCtx.w][modalSlotCtx.d][modalSlotCtx.m-1]=modalMeal;
+            }else{
+                plan[currentTarget.w][currentTarget.d][currentTarget.m-1]=modalMeal;
+            }
+            buildPlanner();
+            updatePlanSummary();
+            closeMealModal();
+        }
+
+        function modalRemoveFromSlot(){
+            if(!modalSlotCtx) return;
+            plan[modalSlotCtx.w][modalSlotCtx.d][modalSlotCtx.m-1]=null;
+            buildPlanner();
+            updatePlanSummary();
+            closeMealModal();
+        }
+
+        // single cart
+        let singleCartTotal=0;
+        function modalAddSingle(){
+            if(!modalMeal) return;
+            const ul=document.querySelector('#singleCart ul');
+            const li=document.createElement('li');
+            li.textContent=`${modalMeal.title} - ${modalMeal.price.toLocaleString()} د.ع`;
+            ul.appendChild(li);
+            singleCartTotal+=modalMeal.price;
+            document.getElementById('singleTotal').textContent=singleCartTotal.toLocaleString();
+            closeMealModal();
+            alert('تمت إضافة الوجبة إلى سلة الطلبات المفردة.');
+        }
+
+        function sendSingleOrder(){
+            if(singleCartTotal===0){alert('سلة الوجبات المفردة فارغة.');return;}
+            const lines=[];
+            document.querySelectorAll('#singleCart ul li').forEach(li=>lines.push(li.textContent));
+            const msg=
+`مرحباً، أرغب بطلب وجبات مفردة من قائمة Low Carb:
+
+${lines.join('\n')}
+
+المجموع التقريبي: ${singleCartTotal.toLocaleString()} د.ع
+
+(تم إرسال الطلب من الموقع التدريبي.)`;
+            window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`,'_blank');
+        }
+
+        // summary
+        function updatePlanSummary(){
+            let totalMeals=0;
+            const ul=document.querySelector('#planList ul');
+            ul.innerHTML='';
+            for(let w=0; w<activeWeeks; w++){
+                plan[w].forEach((daySlots,dIdx)=>{
+                    daySlots.forEach((meal,mIdx)=>{
+                        if(meal){
+                            totalMeals++;
+                            ul.innerHTML+=`<li>الأسبوع ${w+1} - ${days[dIdx]} (${mIdx===0?'غداء':'عشاء'}): ${meal.title}</li>`;
+                        }
+                    });
+                });
+            }
+            document.getElementById('planTotalMeals').textContent=totalMeals;
+
+            const limitEl=document.getElementById('subscriptionMealsLimitText');
+            if(currentSubscriptionId && subscriptionPlans[currentSubscriptionId]){
+                const planInfo=subscriptionPlans[currentSubscriptionId];
+                const persons=parseInt(document.getElementById('subPersons').value||'1',10);
+                const subs=parseInt(document.getElementById('subCount').value||'1',10);
+                const allowed=planInfo.maxMealsPerPerson*persons*subs;
+                limitEl.textContent=`الوجبات المختارة في جميع الأسابيع: ${totalMeals} من أصل ${allowed} وجبة مسموحة حسب الاشتراك.`;
+            }else{
+                limitEl.textContent=`الوجبات المختارة في جميع الأسابيع: ${totalMeals} وجبة (لم يتم اختيار باقة اشتراك بعد).`;
+            }
+        }
+
+        function clearPlan(){
+            for(let w=0; w<MAX_WEEKS; w++){
+                plan[w]=Array.from({length:7},()=>[null,null]);
+            }
+            buildPlanner();
+            updatePlanSummary();
+        }
+
+        // subscription
+        function handleSubscriptionChange(){
+            const select=document.getElementById('subscriptionType');
+            const planId=select.value;
+            currentSubscriptionId=planId;
+
+            const infoEl=document.getElementById('subscriptionInfo');
+            const summaryEl=document.getElementById('subscriptionSummary');
+
+            if(!planId || !subscriptionPlans[planId]){
+                infoEl.textContent='يرجى اختيار نوع الاشتراك لعرض التفاصيل الكاملة لكل باقة.';
+                summaryEl.textContent='اختر نوع الاشتراك وعدد الأشخاص ليظهر الملخص هنا.';
+                updatePlanSummary();
+                return;
+            }
+
+            const planInfo=subscriptionPlans[planId];
+            const persons=parseInt(document.getElementById('subPersons').value||'1',10);
+            const subs=parseInt(document.getElementById('subCount').value||'1',10);
+
+            // عدد الأسابيع حسب الأيام
+            activeWeeks = planInfo.days === 7 ? 1 : 4;
+            if(currentWeek >= activeWeeks) currentWeek = 0;
+            buildWeekTabs();
+            buildPlanner();
+            updateSubscriptionSummary();
+
+            infoEl.innerHTML=`
+                <b>${planInfo.name}</b><br>
+                • المدة: ${planInfo.days} يوم${planInfo.days===7?' (أسبوع كامل)':' (شهر كامل مقسّم إلى 4 أسابيع في الموقع)'}<br>
+                • عدد الوجبات لكل شخص في الفترة: ${planInfo.maxMealsPerPerson} وجبة تقريباً.<br>
+                • سلطة مجانية يومية مع توصيل مجاني داخل بغداد.<br>
+                • وصف الخطة: ${planInfo.description}
+            `;
+
+            document.getElementById('planner').scrollIntoView({behavior:'smooth'});
+        }
+
+        function updateSubscriptionSummary(){
+            if(!currentSubscriptionId || !subscriptionPlans[currentSubscriptionId]) return;
+            const planInfo=subscriptionPlans[currentSubscriptionId];
+            const persons=parseInt(document.getElementById('subPersons').value||'1',10);
+            const subs=parseInt(document.getElementById('subCount').value||'1',10);
+            const totalPrice=planInfo.price*persons*subs;
+
+            const summaryEl=document.getElementById('subscriptionSummary');
+            summaryEl.innerHTML=`
+                نوع الاشتراك: <b>${planInfo.name}</b><br>
+                عدد الأيام: ${planInfo.days} يوم (${planInfo.days===7?'أسبوع واحد':'٤ أسابيع مقسّمة في الموقع'})<br>
+                عدد الأشخاص في نفس البيت: ${persons}<br>
+                عدد الاشتراكات لنفس البيت: ${subs}<br>
+                مجموع الوجبات الكلي المسموح (تقريباً): ${planInfo.maxMealsPerPerson*persons*subs} وجبة.<br>
+                المجموع التقريبي: <b>${totalPrice.toLocaleString()} د.ع</b>
+            `;
+
+            updatePlanSummary();
+        }
+
+        function sendPlanSubscription(){
+            if(!currentSubscriptionId || !subscriptionPlans[currentSubscriptionId]){
+                alert('يرجى اختيار نوع الاشتراك أولاً.');
+                return;
+            }
+            const planInfo=subscriptionPlans[currentSubscriptionId];
+            const persons=parseInt(document.getElementById('subPersons').value||'1',10);
+            const subs=parseInt(document.getElementById('subCount').value||'1',10);
+            const totalPrice=planInfo.price*persons*subs;
+
+            const mealsLines=[];
+            for(let w=0; w<activeWeeks; w++){
+                plan[w].forEach((daySlots,dIdx)=>{
+                    daySlots.forEach((meal,mIdx)=>{
+                        if(meal){
+                            mealsLines.push(`الأسبوع ${w+1} - ${days[dIdx]} - ${mIdx===0?'غداء':'عشاء'}: ${meal.title}`);
+                        }
+                    });
+                });
+            }
+
+            const msg=
+`مرحباً، أود الاشتراك عبر موقع Low Carb:
+
+نوع الاشتراك:
+${planInfo.name}
+
+المدة: ${planInfo.days} يوم (${planInfo.days===7?'أسبوع واحد':'٤ أسابيع مقسّمة في الموقع'})
+عدد الأشخاص في نفس البيت: ${persons}
+عدد الاشتراكات لنفس البيت: ${subs}
+مجموع الوجبات المسموح تقريباً: ${planInfo.maxMealsPerPerson*persons*subs} وجبة
+المجموع التقريبي للاشتراك: ${totalPrice.toLocaleString()} د.ع
+
+الوجبات المختارة في الجداول (${mealsLines.length} وجبة):
+${mealsLines.length ? mealsLines.join('\n') : 'لم يتم اختيار وجبات بعد، أرجو مساعدتي في اختيار خطة مناسبة.'}
+
+(تم إرسال هذا الطلب من الموقع التدريبي.)`;
+
+            window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`,'_blank');
+        }
+
+        // init
+        renderGallery('all');
+        buildWeekTabs();
+        buildPlanner();
+        updatePlanSummary();
+    </script>
+</body>
+</html>
